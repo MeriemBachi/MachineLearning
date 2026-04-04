@@ -13,8 +13,8 @@ Usage typique pour comparer des niveaux de nettoyage sur un DataFrame:
 
     configs = {
         "text_clean_basic": ["basic"],
-        "text_clean_basic_emoji": ["basic", "emoji"],
-        "text_clean_advanced": ["basic", "emoji", "lemma_stop"],
+        "text_clean_advanced": ["basic", "lemma_stop"],
+        "text_clean_with_emojis": ["emoji", "basic"],
     }
     df = apply_cleaning_configs(df, text_col="text", configs=configs)
 """
@@ -194,9 +194,10 @@ def apply_cleaning_configs(
     ----------
     configs :
         Dictionnaire nom_colonne -> liste d'étapes parmi 'basic', 'emoji', 'lemma_stop'.
-        Par défaut, colonnes prêtes pour comparaison SVM / Random Forest:
-        - text_clean_basic
-        - text_clean_advanced (emoji + basic + lemma_stop)
+        Par défaut (livraison SciTweets / HAI817) :
+        - text_clean_basic : nettoyage simple
+        - text_clean_advanced : basic + lemmatisation + stop words (sans conversion emoji)
+        - text_clean_with_emojis : emoji -> texte puis basic
     """
     if text_col not in df.columns:
         raise KeyError(f"Colonne '{text_col}' absente du DataFrame")
@@ -204,7 +205,8 @@ def apply_cleaning_configs(
     if configs is None:
         configs = {
             "text_clean_basic": ["basic"],
-            "text_clean_advanced": ["emoji", "basic", "lemma_stop"],
+            "text_clean_advanced": ["basic", "lemma_stop"],
+            "text_clean_with_emojis": ["emoji", "basic"],
         }
 
     lemma_stop_fn = build_lemma_stop_fn(
@@ -243,8 +245,8 @@ if __name__ == "__main__":
 
     custom = {
         "text_clean_basic": ["basic"],
-        "text_clean_basic_emoji": ["emoji", "basic"],
-        "text_clean_advanced": ["emoji", "basic", "lemma_stop"],
+        "text_clean_advanced": ["basic", "lemma_stop"],
+        "text_clean_with_emojis": ["emoji", "basic"],
     }
     result = apply_cleaning_configs(sample, text_col="text", configs=custom)
     print(result.to_string())
