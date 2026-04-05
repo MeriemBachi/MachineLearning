@@ -2,7 +2,8 @@
 Export SciTweets (Moodle) -> scitweets_cleaned_v1.csv avec les colonnes de livraison HAI817.
 
 Colonnes produites :
-    text_original, text_clean_basic, text_clean_advanced, text_clean_with_emojis
+    text_original, text_clean_social, text_clean_standard, text_clean_advanced,
+    text_clean_with_emojis
     (+ colonne label si elle existe dans le CSV source et --with-label, activé par défaut)
 
 Usage :
@@ -153,9 +154,10 @@ def main() -> int:
     )
 
     configs = {
-        "text_clean_basic": ["basic"],
-        "text_clean_advanced": ["basic", "lemma_stop"],
-        "text_clean_with_emojis": ["emoji", "basic"],
+        "text_clean_social": ["social"],
+        "text_clean_standard": ["standard"],
+        "text_clean_advanced": ["standard", "lemma_stop"],
+        "text_clean_with_emojis": ["emoji", "standard"],
     }
 
     lemma_backend: Backend = args.lemma_backend  # type: ignore[assignment]
@@ -165,11 +167,13 @@ def main() -> int:
         configs=configs,
         lemma_backend=lemma_backend,
         stop_lang=args.stop_lang,
+        keep_stopwords=("not", "no", "how"),
     )
 
     export_cols = [
         "text_original",
-        "text_clean_basic",
+        "text_clean_social",
+        "text_clean_standard",
         "text_clean_advanced",
         "text_clean_with_emojis",
     ]

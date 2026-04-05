@@ -6,6 +6,12 @@ from .tweet_preprocessing import (
     build_lemma_stop_fn,
     clean_basic,
     clean_emoji_to_text,
+    clean_social,
+    clean_standard,
+    regex_tokenize,
+    unique_vocabulary_size,
+    vocabulary_report,
+    vocabulary_report_from_pipeline,
 )
 
 __all__ = [
@@ -14,4 +20,10 @@ __all__ = [
     "build_lemma_stop_fn",
     "clean_basic",
     "clean_emoji_to_text",
+    "clean_social",
+    "clean_standard",
+    "regex_tokenize",
+    "unique_vocabulary_size",
+    "vocabulary_report",
+    "vocabulary_report_from_pipeline",
 ]
