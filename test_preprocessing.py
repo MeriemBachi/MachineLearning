@@ -25,8 +25,9 @@ import pandas as pd
 from scitweets.tweet_preprocessing import (
     Backend,
     apply_cleaning_configs,
-    clean_basic,
     clean_emoji_to_text,
+    clean_social,
+    clean_standard,
 )
 
 
@@ -124,15 +125,17 @@ def main() -> int:
         return 1
 
     configs = {
-        "text_clean_basic": ["basic"],
-        "text_clean_advanced": ["basic", "lemma_stop"],
-        "text_clean_with_emojis": ["emoji", "basic"],
+        "text_clean_social": ["social"],
+        "text_clean_standard": ["standard"],
+        "text_clean_advanced": ["standard", "lemma_stop"],
+        "text_clean_with_emojis": ["emoji", "standard"],
     }
 
     print("--- Fonctions unitaires (1ère ligne) ---")
     raw = df[args.text_col].iloc[0]
     print("raw:", repr(raw))
-    print("clean_basic:", clean_basic(raw))
+    print("clean_social (cours):", clean_social(raw))
+    print("clean_standard (projet):", clean_standard(raw))
     try:
         print("clean_emoji_to_text:", clean_emoji_to_text(str(raw)))
     except ImportError as e:
@@ -146,6 +149,7 @@ def main() -> int:
         configs=configs,
         lemma_backend=lemma_backend,
         stop_lang=args.stop_lang,
+        keep_stopwords=("not", "no", "how"),
     )
 
     show_cols = [args.text_col] + list(configs.keys())
