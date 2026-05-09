@@ -17,7 +17,9 @@ from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.metrics import classification_report, confusion_matrix
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.svm import SVC
+from sklearn.metrics import classification_report, confusion_matrix, f1_score, accuracy_score
 
 def main():
     print("🚀 DÉMARRAGE DE LA TÂCHE 1 (SCI vs NON-SCI)")
@@ -52,29 +54,46 @@ def main():
     X_train, X_test, y_train, y_test = train_test_split(X_vecteurs, y_labels, test_size=0.2, random_state=42)
 
     # -------------------------------------------------------------------
-    # ÉTAPE 5 : Entraînement et Évaluation du Modèle
+    # ÉTAPE 5 : Entraînement et Évaluation de plusieurs modèles
     # -------------------------------------------------------------------
-    print("\n🧠 ÉTAPE 5 : Entraînement du modèle (Naïve Bayes)...")
-    
-    # On utilise MultinomialNB (très efficace sur le texte TF-IDF)
-    modele = MultinomialNB()
-    
-    # Variante possible vue en TP1 : Arbre de décision
-    # modele = DecisionTreeClassifier(random_state=42)
+    modeles = {
+        "Naïve Bayes":     MultinomialNB(),
+        "Decision Tree":   DecisionTreeClassifier(random_state=42),
+        "Random Forest":   RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1),
+        "SVM":             SVC(kernel="linear", random_state=42),
+    }
 
-    modele.fit(X_train, y_train)
+    resultats = []
 
-    print("✅ Modèle entraîné ! Évaluation sur les 20% de données de test :")
-    
-    # Prédictions sur le test set
-    predictions = modele.predict(X_test)
+    for nom, modele in modeles.items():
+        print(f"\n{'='*60}")
+        print(f"🧠 Modèle : {nom}")
+        print('='*60)
 
-    # Affichage des résultats exigés par les professeurs
-    print("\n--- MATRICE DE CONFUSION ---")
-    print(confusion_matrix(y_test, predictions))
+        modele.fit(X_train, y_train)
+        predictions = modele.predict(X_test)
 
-    print("\n--- RAPPORT DE CLASSIFICATION (Précision, Rappel, F1) ---")
-    print(classification_report(y_test, predictions))
+        acc  = accuracy_score(y_test, predictions)
+        f1   = f1_score(y_test, predictions, average="weighted")
+
+        print("\n--- MATRICE DE CONFUSION ---")
+        print(confusion_matrix(y_test, predictions))
+        print("\n--- RAPPORT DE CLASSIFICATION (Précision, Rappel, F1) ---")
+        print(classification_report(y_test, predictions))
+
+        resultats.append({"Modèle": nom, "Accuracy": round(acc, 4), "F1-score (weighted)": round(f1, 4)})
+
+    # -------------------------------------------------------------------
+    # TABLEAU RÉCAPITULATIF
+    # -------------------------------------------------------------------
+    print(f"\n{'='*60}")
+    print("📊 TABLEAU RÉCAPITULATIF DES MODÈLES")
+    print('='*60)
+    df_resultats = pd.DataFrame(resultats).sort_values("F1-score (weighted)", ascending=False)
+    df_resultats.index = range(1, len(df_resultats) + 1)
+    print(df_resultats.to_string())
+    print(f"\n✅ Meilleur modèle : {df_resultats.iloc[0]['Modèle']} "
+          f"(F1={df_resultats.iloc[0]['F1-score (weighted)']})")
 
 if __name__ == "__main__":
     main()
